@@ -87,13 +87,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div className="grid gap-4 mt-6">
           <AddDoctorForm />
 
-          <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-4 flex justify-between items-center flex-wrap gap-3">
-            <div>
-              <p className="text-white font-bold text-sm">Fix Doctor Pictures</p>
-              <p className="text-slate-400 text-xs mt-1">You get {dbDoctors.length} doctors. Click to put their pictures + bio back into DB.</p>
-            </div>
-            <SeedDoctorsButton />
-          </div>
+         
 
           {dbDoctors.map((d: any) => (
             <div key={d._id.toString()} className="bg-slate-800 rounded-2xl p-5 border border-slate-700 flex justify-between gap-4">
