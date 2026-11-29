@@ -1,12 +1,18 @@
 import "./globals.css";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { getCurrentUser } from "../lib/auth";
 import LogoutButton from "./components/LogoutButton";
 import Footer from "./components/Footer";
 import MobileMenu from "./components/MobileMenu";
 
 export const instant = false;
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 function getHiName(user: any) {
   if (!user) return "";
@@ -52,7 +58,7 @@ async function Header() {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="bg-slate-900">
-      <body className="bg-slate-900 min-h-screen text-white flex flex-col">
+      <body className={`${jakarta.className} bg-slate-900 min-h-screen text-white flex flex-col`}>
         <Suspense fallback={<div className="h-16" />}>
           <Header />
         </Suspense>
