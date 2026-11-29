@@ -16,16 +16,16 @@ import {
   Users,
   ArrowRight,
 } from "lucide-react";
+
 import DoctorCard from "./components/DoctorCard";
-import { doctors } from "./data/doctors";
 
 const specialties = [
-  { title: "General Practitioner", desc: "Check-ups and everyday care", count: "1 doctor", Icon: Stethoscope },
-  { title: "Dentist", desc: "Cleanings, fillings and braces", count: "1 doctor", Icon: Smile },
-  { title: "Cardiologist", desc: "Heart health and blood pressure", count: "1 doctor", Icon: HeartPulse },
-  { title: "Dermatologist", desc: "Skin, hair and nails", count: "1 doctor", Icon: Sparkles },
-  { title: "Pediatrician", desc: "Care for babies and children", count: "1 doctor", Icon: Baby },
-  { title: "Gynecologist", desc: "Women's health and pregnancy", count: "1 doctor", Icon: Heart },
+  { title: "General Practitioner", desc: "Check-ups and everyday care", Icon: Stethoscope },
+  { title: "Dentist", desc: "Cleanings, fillings and braces", Icon: Smile },
+  { title: "Cardiologist", desc: "Heart health and blood pressure", Icon: HeartPulse },
+  { title: "Dermatologist", desc: "Skin, hair and nails", Icon: Sparkles },
+  { title: "Pediatrician", desc: "Care for babies and children", Icon: Baby },
+  { title: "Gynecologist", desc: "Women's health and pregnancy", Icon: Heart },
 ];
 
 function clean(text: string) {
@@ -36,12 +36,18 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("All specialties");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [doctors, setDoctors] = useState<any[]>([]);
 
   useEffect(() => {
     fetch("/api/me")
       .then((r) => r.json())
       .then((d) => setIsLoggedIn(d.loggedIn))
       .catch(() => setIsLoggedIn(false));
+
+    fetch("/api/doctors")
+      .then((r) => r.json())
+      .then((d) => setDoctors(Array.isArray(d) ? d : []))
+      .catch(() => setDoctors([]));
   }, []);
 
   const doctorsLink = "/doctors";
@@ -115,12 +121,15 @@ export default function Home() {
               <p className="text-teal-400 text-sm font-bold tracking-widest">POPULAR SPECIALTIES</p>
               <h2 className="text-2xl font-bold mt-1 text-white">Who do you need to see?</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-                {specialties.map(({ title, desc, count, Icon }) => (
-                  <button key={title} onClick={() => setSpecialty(title)} className="bg-slate-800 p-5 rounded-2xl border border-slate-700 text-left hover:border-teal-400/50 transition">
-                    <span className="bg-teal-400 text-slate-900 w-9 h-9 flex items-center justify-center rounded-lg"><Icon size={19} strokeWidth={2.2} /></span>
-                    <p className="font-bold mt-3 text-white">{title}</p><p className="text-slate-400 text-sm">{desc}</p><p className="text-slate-400 text-xs mt-2">{count}</p>
-                  </button>
-                ))}
+                {specialties.map(({ title, desc, Icon }) => {
+                  const count = doctors.filter((d) => d.specialty === title).length;
+                  return (
+                    <button key={title} onClick={() => setSpecialty(title)} className="bg-slate-800 p-5 rounded-2xl border border-slate-700 text-left hover:border-teal-400/50 transition">
+                      <span className="bg-teal-400 text-slate-900 w-9 h-9 flex items-center justify-center rounded-lg"><Icon size={19} strokeWidth={2.2} /></span>
+                      <p className="font-bold mt-3 text-white">{title}</p><p className="text-slate-400 text-sm">{desc}</p><p className="text-slate-400 text-xs mt-2">{count} doctor{count === 1 ? "" : "s"}</p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
