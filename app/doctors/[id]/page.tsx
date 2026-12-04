@@ -42,14 +42,31 @@ const DEFAULTS_BY_SPECIALTY: Record<string, { about: string; qualifications: str
 };
 
 const DEFAULT_WORKING_HOURS = "9:00 AM - 4:00 PM, 30-minute appointments. Lunch break 12:00 PM - 1:00 PM.";
-const DEFAULT_SLOTS = [
-  { time: "9:00 AM", date: "Mon, Nov 23" },
-  { time: "9:30 AM", date: "Mon, Nov 23" },
-  { time: "9:00 AM", date: "Tue, Nov 24" },
-  { time: "9:30 AM", date: "Tue, Nov 24" },
-  { time: "9:00 AM", date: "Wed, Nov 25" },
-  { time: "9:30 AM", date: "Wed, Nov 25" },
-];
+
+function getNextOpenTimes(availability: string[]) {
+  const dayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const allowed = new Set(availability.map((d) => dayMap[d]));
+  const slots: { time: string; date: string }[] = [];
+  const today = new Date();
+
+  for (let offset = 0; offset < 14 && slots.length < 6; offset++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + offset);
+    if (!allowed.has(d.getDay())) continue;
+
+    const dateLabel = d.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    }); 
+
+    slots.push({ time: "9:00 AM", date: dateLabel });
+    if (slots.length < 6) {
+      slots.push({ time: "9:30 AM", date: dateLabel });
+    }
+  }
+  return slots;
+}
 
 export default async function DoctorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -67,6 +84,7 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
     const specialty = doctor.specialty || "General Practitioner";
     const defaults = DEFAULTS_BY_SPECIALTY[specialty] || DEFAULTS_BY_SPECIALTY["General Practitioner"];
     const aboutText = doctor.about || doctor.bio;
+    const availability = doctor.availability?.length > 0 ? doctor.availability : defaults.availability;
     doctor = {
       id: doctor._id.toString(),
       name: doctor.name,
@@ -76,15 +94,21 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
       bio: doctor.bio || "",
       about: aboutText && aboutText.length > 80 ? aboutText : defaults.about,
       qualifications: doctor.qualifications?.length > 0 ? doctor.qualifications : defaults.qualifications,
-      availability: doctor.availability?.length > 0 ? doctor.availability : defaults.availability,
+      availability,
       workingHours: doctor.workingHours || DEFAULT_WORKING_HOURS,
-      nextSlots: doctor.nextSlots?.length > 0 ? doctor.nextSlots : DEFAULT_SLOTS,
+      nextSlots: getNextOpenTimes(availability),
       email: doctor.email,
       next: "Available Today",
     };
   } else {
     const found = fallbackDoctors.find((d: any) => String(d.id) === String(id));
-    if (found) doctor = found;
+    if (found) {
+      doctor = found;
+      
+      if (doctor.availability) {
+        doctor.nextSlots = getNextOpenTimes(doctor.availability);
+      }
+    }
   }
 
   if (!doctor) return notFound();
@@ -94,7 +118,7 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
   const qualifications = doctor.qualifications;
   const availability: string[] = doctor.availability;
   const workingHours = doctor.workingHours || DEFAULT_WORKING_HOURS;
-  const nextSlots = (doctor.nextSlots || DEFAULT_SLOTS).map((s: any) =>
+  const nextSlots = (doctor.nextSlots || getNextOpenTimes(availability)).map((s: any) =>
     typeof s === "string" ? { time: s, date: "" } : s
   );
 
