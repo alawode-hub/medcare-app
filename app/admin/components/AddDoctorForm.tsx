@@ -69,7 +69,7 @@ export default function AddDoctorForm() {
           <input type="file" name="imageFile" accept="image/jpeg,image/png,image/webp,image/jpg" onChange={handleFile} className="text-slate-400 text-sm flex-1" />
         </div>
         {picError && <p className="text-red-300 text-xs mt-2">{picError}</p>}
-        <input name="imageUrl" placeholder="Or paste pic link e.g https://... (if you no upload file)" className="w-full mt-2 bg-slate-800 border border-slate-700 p-2.5 rounded-lg text-white text-sm outline-none" />
+       
       </div>
 
       <input name="experience" placeholder="Experience e.g 8 years" className="bg-slate-900 border border-slate-700 p-3 rounded-xl text-white text-sm outline-none" />
