@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { connectDB } from "../lib/mongodb";
 import Appointment from "../models/Appointment";
 import { getCurrentUser } from "../lib/auth";
+import { sendAppointmentEmail } from "../lib/email";
 
 export async function bookAppointment(formData: FormData) {
   await connection();
@@ -87,6 +88,19 @@ export async function updateAppointmentStatus(formData: FormData): Promise<void>
 
   appt.status = status;
   await appt.save();
+
+  // SEND EMAIL TO PATIENT
+  if (appt.patientEmail) {
+    await sendAppointmentEmail(
+      appt.patientEmail,
+      appt.patientName,
+      appt.doctorName,
+      appt.specialty,
+      appt.date,
+      appt.time,
+      status
+    );
+  }
 
   revalidatePath("/admin");
   revalidatePath("/doctor");
