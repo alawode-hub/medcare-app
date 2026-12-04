@@ -36,7 +36,6 @@ export default async function PatientsPage() {
               <div>
                 <p className="font-bold text-white">{p.name}</p>
                 <p className="text-slate-400 text-sm mt-1">{p.email}</p>
-                <p className="text-slate-400 text-sm">Phone: {p.phone || "Not provided"}</p>
                 <p className="text-slate-400 text-sm">Joined: {new Date(p.createdAt).toLocaleDateString()}</p>
               </div>
               <div className="text-right shrink-0">
