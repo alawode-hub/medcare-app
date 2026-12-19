@@ -24,12 +24,10 @@ export default async function Dashboard() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-5 py-5 w-full">
-      {/* Header */}
       <p className="text-teal-400 text-xs font-bold tracking-widest">MY APPOINTMENTS</p>
       <h1 className="text-2xl sm:text-3xl font-bold mt-1 text-white">Welcome, {user.name}</h1>
       <p className="text-slate-400 text-sm mt-1">Manage your appointments and stay on top of your care.</p>
 
-      {/* Stats - This is what makes it look professional */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
         <div className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
           <p className="text-slate-400 text-xs font-bold">TOTAL</p>
@@ -49,7 +47,6 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      {/* Next Appointment Banner */}
       {nextAppt ? (
         <div className="bg-teal-400 rounded-2xl p-5 mt-6 flex flex-col sm:flex-row justify-between gap-4">
           <div>
@@ -72,7 +69,6 @@ export default async function Dashboard() {
         </div>
       )}
 
-      {/* Upcoming List */}
       {active.length > 0 && (
         <>
           <h2 className="text-white font-bold mt-6">Upcoming Appointments ({active.length})</h2>
@@ -84,7 +80,6 @@ export default async function Dashboard() {
         </>
       )}
 
-      {/* Past */}
       {completed.length > 0 && (
         <>
           <h2 className="text-white font-bold mt-6">Past Appointments</h2>
