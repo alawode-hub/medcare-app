@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -36,17 +35,13 @@ export default function AdminSidebar({
       )}
 
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 h-screen shrink-0
-        bg-slate-900 border-r border-slate-800
-        overflow-hidden box-border
-        transition-[transform,width,padding] duration-300 ease-in-out
-        ${
+        className={`fixed md:sticky top-0 left-0 z-50 h-screen shrink-0 bg-slate-900 border-r border-slate-800 overflow-hidden box-border transition-all duration-300 ease-in-out ${
           open
             ? "translate-x-0 w-72 p-6 md:w-72"
             : "-translate-x-full w-72 p-6 md:translate-x-0 md:w-0 md:p-0 md:border-0"
         }`}
       >
-        <div className="w-60 min-w-[15rem]">
+        <div className="w-60 min-w-60">
           <div className="flex justify-between items-start">
             <div>
               <h1 className="text-2xl font-bold text-teal-400">
@@ -60,8 +55,7 @@ export default function AdminSidebar({
             <button
               onClick={onClose}
               aria-label="Close sidebar"
-              className="md:hidden text-slate-400 hover:text-white
-              text-xl bg-slate-800 w-8 h-8 rounded-lg"
+              className="md:hidden text-slate-400 hover:text-white text-xl bg-slate-800 w-8 h-8 rounded-lg"
             >
               ✕
             </button>
@@ -107,8 +101,7 @@ export default function AdminSidebar({
             <Link
               onClick={onClose}
               href="/"
-              className="px-4 py-3 rounded-lg text-slate-400
-              hover:text-white mt-4"
+              className="px-4 py-3 rounded-lg text-slate-400 hover:text-white mt-4 transition-colors"
             >
               Back to Site
             </Link>
