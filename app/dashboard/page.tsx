@@ -21,7 +21,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const nextAppt = active[0];
   const shown = status === "pending" ? pending : status === "confirmed" ? confirmed : status === "completed" ? completed : active;
   const shownTitle = status === "pending" ? "Pending Appointments" : status === "confirmed" ? "Accepted Appointments" : status === "completed" ? "Completed Appointments" : "Upcoming Appointments";
-  const card = (s?: string) => `bg-slate-800 border rounded-2xl p-4 block hover:border-teal-400 transition ${status === s || (!status && !s) ? "border-teal-400" : "border-slate-700"}`;
+  const card = (s?: string) => `border rounded-2xl p-4 block hover:border-teal-400 hover:bg-slate-700 transition ${status === s || (!status && !s) ? "border-teal-400 bg-slate-700" : "bg-slate-800 border-slate-700"}`;
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-5 py-5 w-full">
       <AutoRefresh />
