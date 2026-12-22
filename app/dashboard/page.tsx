@@ -21,7 +21,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const nextAppt = active[0];
   const shown = status === "pending" ? pending : status === "confirmed" ? confirmed : status === "completed" ? completed : active;
   const shownTitle = status === "pending" ? "Pending Appointments" : status === "confirmed" ? "Accepted Appointments" : status === "completed" ? "Completed Appointments" : "Upcoming Appointments";
-  const card = (s?: string) => `border rounded-2xl p-4 block hover:border-teal-400 hover:bg-slate-700 transition ${status === s || (!status && !s) ? "border-teal-400 bg-slate-700" : "bg-slate-800 border-slate-700"}`;
+  const card = () => "bg-slate-800 border border-slate-700 rounded-2xl p-4 block hover:border-teal-400 hover:bg-slate-700 transition";
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-5 py-5 w-full">
       <AutoRefresh />
@@ -33,15 +33,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <p className="text-slate-400 text-xs font-bold">TOTAL</p>
           <p className="text-2xl font-bold text-white mt-1">{appointments.length}</p>
         </Link>
-        <Link href="/dashboard?status=pending" className={card("pending")}>
+        <Link href="/dashboard?status=pending" className={card()}>
           <p className="text-slate-400 text-xs font-bold">PENDING</p>
           <p className="text-2xl font-bold text-yellow-400 mt-1">{pending.length}</p>
         </Link>
-        <Link href="/dashboard?status=confirmed" className={card("confirmed")}>
+        <Link href="/dashboard?status=confirmed" className={card()}>
           <p className="text-slate-400 text-xs font-bold">ACCEPTED</p>
           <p className="text-2xl font-bold text-teal-400 mt-1">{confirmed.length}</p>
         </Link>
-        <Link href="/dashboard?status=completed" className={card("completed")}>
+        <Link href="/dashboard?status=completed" className={card()}>
           <p className="text-slate-400 text-xs font-bold">COMPLETED</p>
           <p className="text-2xl font-bold text-green-400 mt-1">{completed.length}</p>
         </Link>
