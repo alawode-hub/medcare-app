@@ -66,9 +66,8 @@ export default function AppointmentCard({ appt }: { appt: any }) {
         </div>
       </div>
 
-      
       {showCancel && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className="bg-slate-800 rounded-2xl p-6 w-full max-w-sm border border-slate-700">
             <h3 className="font-bold text-lg text-white">Cancel appointment?</h3>
             <p className="text-slate-400 text-sm mt-2">Are you sure you want to cancel your appointment with {appt.doctorName} on {appt.date}, {appt.time}?</p>
@@ -82,7 +81,7 @@ export default function AppointmentCard({ appt }: { appt: any }) {
 
       {/* EDIT SIDE */}
       {showEdit && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <form onSubmit={handleUpdate} className="bg-slate-800 rounded-2xl p-6 w-full max-w-md border border-slate-700">
             <h3 className="font-bold text-lg text-white">Edit appointment</h3>
             <p className="text-slate-400 text-sm mt-1">{appt.doctorName} • {appt.specialty}</p>
