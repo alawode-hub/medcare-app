@@ -1,22 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  Stethoscope,
-  Smile,
-  HeartPulse,
-  Sparkles,
-  Baby,
-  Heart,
-  Search,
-  CalendarCheck,
-  Clock,
-  BadgeCheck,
-  Calendar,
-  Users,
-  ArrowRight,
-} from "lucide-react";
-
+import { Stethoscope, Smile, HeartPulse, Sparkles, Baby, Heart, Search, CalendarCheck, Clock, BadgeCheck, Calendar, Users, ArrowRight } from "lucide-react";
 import DoctorCard from "./components/DoctorCard";
 
 const specialties = [
@@ -37,23 +22,15 @@ export default function Home() {
   const [specialty, setSpecialty] = useState("All specialties");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [doctors, setDoctors] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/me")
-      .then((r) => r.json())
-      .then((d) => setIsLoggedIn(d.loggedIn))
-      .catch(() => setIsLoggedIn(false));
-
-    fetch("/api/doctors")
-      .then((r) => r.json())
-      .then((d) => setDoctors(Array.isArray(d) ? d : []))
-      .catch(() => setDoctors([]));
+    fetch("/api/me").then((r) => r.json()).then((d) => setIsLoggedIn(d.loggedIn)).catch(() => setIsLoggedIn(false));
+    fetch("/api/doctors").then((r) => r.json()).then((d) => setDoctors(Array.isArray(d) ? d : [])).catch(() => setDoctors([])).finally(() => setLoading(false));
   }, []);
 
   const doctorsLink = "/doctors";
-
   const isSearching = search !== "" || specialty !== "All specialties";
-
   const filtered = doctors.filter((d) => {
     const matchName = clean(d.name).includes(clean(search));
     const matchSpecialty = specialty === "All specialties" || d.specialty === specialty;
@@ -77,7 +54,13 @@ export default function Home() {
             <p className="font-bold text-white">Open soon</p>
             <p className="text-slate-400 text-sm">The next free appointment with each doctor</p>
             <div className="mt-4 space-y-3">
-              {doctors.slice(0, 3).map((d) => (
+              {loading ? (
+                <>
+                  <div className="bg-slate-900 p-3 rounded-xl h-14 animate-pulse" />
+                  <div className="bg-slate-900 p-3 rounded-xl h-14 animate-pulse" />
+                  <div className="bg-slate-900 p-3 rounded-xl h-14 animate-pulse" />
+                </>
+              ) : doctors.slice(0, 3).map((d) => (
                 <div key={d.id} className="flex justify-between items-center gap-3 bg-slate-900 p-3 rounded-xl">
                   <span className="text-sm font-bold text-white">{d.name}<br /><span className="text-slate-400 text-xs font-normal">{d.specialty}</span></span>
                   <span className="text-teal-400 text-xs font-bold shrink-0">{d.next}</span>
@@ -88,12 +71,7 @@ export default function Home() {
         </div>
 
         <div className="bg-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row gap-3 border border-slate-700">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name "
-            className="flex-1 bg-slate-900 p-3 rounded-lg outline-none text-sm text-white"
-          />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name " className="flex-1 bg-slate-900 p-3 rounded-lg outline-none text-sm text-white" />
           <select value={specialty} onChange={(e) => setSpecialty(e.target.value)} className="bg-slate-900 p-3 rounded-lg text-sm text-white">
             <option>All specialties</option>
             <option>General Practitioner</option>
@@ -112,7 +90,7 @@ export default function Home() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
               {filtered.map((d) => <DoctorCard key={d.id} doctor={d} />)}
             </div>
-            {filtered.length === 0 && <p className="text-slate-400 mt-4">No doctor found for &quot;{search}&quot;. Try just first name like adisa.</p>}
+            {filtered.length === 0 && !loading && <p className="text-slate-400 mt-4">No doctor found for &quot;{search}&quot;. Try just first name like adisa.</p>}
             <button onClick={() => { setSearch(""); setSpecialty("All specialties"); }} className="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm mt-6">Clear search</button>
           </div>
         ) : (
@@ -126,7 +104,7 @@ export default function Home() {
                   return (
                     <button key={title} onClick={() => setSpecialty(title)} className="bg-slate-800 p-5 rounded-2xl border border-slate-700 text-left hover:border-teal-400/50 transition">
                       <span className="bg-teal-400 text-slate-900 w-9 h-9 flex items-center justify-center rounded-lg"><Icon size={19} strokeWidth={2.2} /></span>
-                      <p className="font-bold mt-3 text-white">{title}</p><p className="text-slate-400 text-sm">{desc}</p><p className="text-slate-400 text-xs mt-2">{count} doctor{count === 1 ? "" : "s"}</p>
+                      <p className="font-bold mt-3 text-white">{title}</p><p className="text-slate-400 text-sm">{desc}</p><p className="text-slate-400 text-xs mt-2">{loading ? "Loading..." : `${count} doctor${count === 1 ? "" : "s"}`}</p>
                     </button>
                   );
                 })}
@@ -142,7 +120,13 @@ export default function Home() {
                 <Link href={doctorsLink} className="text-sm text-teal-400 font-bold shrink-0 flex items-center gap-1">See all doctors <ArrowRight size={15} /></Link>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-                {doctors.map((d) => <DoctorCard key={d.id} doctor={d} />)}
+                {loading ? (
+                  <>
+                    <div className="bg-slate-800 rounded-2xl h-64 animate-pulse border border-slate-700" />
+                    <div className="bg-slate-800 rounded-2xl h-64 animate-pulse border border-slate-700" />
+                    <div className="bg-slate-800 rounded-2xl h-64 animate-pulse border border-slate-700" />
+                  </>
+                ) : doctors.map((d) => <DoctorCard key={d.id} doctor={d} />)}
               </div>
             </div>
 
