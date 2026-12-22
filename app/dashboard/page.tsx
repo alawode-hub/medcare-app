@@ -6,11 +6,12 @@ import AppointmentCard from "../components/AppointmentCard";
 import CancelledSection from "./CancelledSection";
 import AutoRefresh from "../components/AutoRefresh";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role === "admin") redirect("/admin");
   if (user.role === "doctor") redirect("/doctor");
+  const { status } = await searchParams;
   const appointments = await getMyAppointments();
   const active = appointments.filter((a: any) => ["pending", "confirmed"].includes(a.status?.toLowerCase()));
   const pending = appointments.filter((a: any) => a.status?.toLowerCase() === "pending");
@@ -18,6 +19,9 @@ export default async function Dashboard() {
   const completed = appointments.filter((a: any) => a.status?.toLowerCase() === "completed");
   const cancelled = appointments.filter((a: any) => a.status?.toLowerCase() === "cancelled");
   const nextAppt = active[0];
+  const shown = status === "pending" ? pending : status === "confirmed" ? confirmed : status === "completed" ? completed : active;
+  const shownTitle = status === "pending" ? "Pending Appointments" : status === "confirmed" ? "Accepted Appointments" : status === "completed" ? "Completed Appointments" : "Upcoming Appointments";
+  const card = (s?: string) => `bg-slate-800 border rounded-2xl p-4 block hover:border-teal-400 transition ${status === s || (!status && !s) ? "border-teal-400" : "border-slate-700"}`;
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-5 py-5 w-full">
       <AutoRefresh />
@@ -25,22 +29,22 @@ export default async function Dashboard() {
       <h1 className="text-2xl sm:text-3xl font-bold mt-1 text-white">Welcome, {user.name}</h1>
       <p className="text-slate-400 text-sm mt-1">Manage your appointments and stay on top of your care.</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-        <div className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+        <Link href="/dashboard" className={card()}>
           <p className="text-slate-400 text-xs font-bold">TOTAL</p>
           <p className="text-2xl font-bold text-white mt-1">{appointments.length}</p>
-        </div>
-        <div className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+        </Link>
+        <Link href="/dashboard?status=pending" className={card("pending")}>
           <p className="text-slate-400 text-xs font-bold">PENDING</p>
           <p className="text-2xl font-bold text-yellow-400 mt-1">{pending.length}</p>
-        </div>
-        <div className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+        </Link>
+        <Link href="/dashboard?status=confirmed" className={card("confirmed")}>
           <p className="text-slate-400 text-xs font-bold">ACCEPTED</p>
           <p className="text-2xl font-bold text-teal-400 mt-1">{confirmed.length}</p>
-        </div>
-        <div className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+        </Link>
+        <Link href="/dashboard?status=completed" className={card("completed")}>
           <p className="text-slate-400 text-xs font-bold">COMPLETED</p>
           <p className="text-2xl font-bold text-green-400 mt-1">{completed.length}</p>
-        </div>
+        </Link>
       </div>
       {nextAppt ? (
         <div className="bg-teal-400 rounded-2xl p-5 mt-6 flex flex-col sm:flex-row justify-between gap-4">
@@ -61,15 +65,15 @@ export default async function Dashboard() {
           <Link href="/doctors" className="bg-teal-400 text-slate-900 font-bold px-5 py-2.5 rounded-lg text-sm shrink-0">Find a Doctor</Link>
         </div>
       )}
-      {active.length > 0 && (
-        <>
-          <h2 className="text-white font-bold mt-6">Upcoming Appointments ({active.length})</h2>
-          <div className="grid md:grid-cols-2 gap-3 mt-3">
-            {active.map((a: any) => <AppointmentCard key={a._id} appt={a} />)}
-          </div>
-        </>
+      <h2 className="text-white font-bold mt-6">{shownTitle} ({shown.length})</h2>
+      {shown.length > 0 ? (
+        <div className="grid md:grid-cols-2 gap-3 mt-3">
+          {shown.map((a: any) => <AppointmentCard key={a._id} appt={a} />)}
+        </div>
+      ) : (
+        <p className="text-slate-400 text-sm mt-3">No appointment for this side yet.</p>
       )}
-      {completed.length > 0 && (
+      {!status && completed.length > 0 && (
         <>
           <h2 className="text-white font-bold mt-6">Past Appointments</h2>
           <div className="space-y-2 mt-3">
