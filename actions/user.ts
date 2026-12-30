@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connectDB } from "../lib/mongodb";
 import User from "../models/User";
+import { createSessionToken } from "../lib/auth";
 
 export async function registerUser(prevState: any, formData: FormData) {
   const name = formData.get("name") as string;
@@ -45,13 +46,21 @@ export async function loginUser(prevState: any, formData: FormData) {
   if (!isCorrect) return { error: "Wrong password" };
 
  
-  (await cookies()).set("medcare_user", JSON.stringify({
-    id: user._id.toString(),
-    name: user.name,
-    email: user.email,
-    role: user.role || "patient",
-    doctorId: user.doctorId || null,
-  }), { httpOnly: true, maxAge: 60 * 60 * 24 * 7, path: "/" });
+  const token = await createSessionToken({
+  id: user._id.toString(),
+  name: user.name,
+  email: user.email,
+  role: user.role || "patient",
+  doctorId: user.doctorId || null,
+});
+
+(await cookies()).set("medcare_user", token, {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 60 * 60 * 24 * 7,
+  path: "/",
+});
 
   if (user.role === "admin") redirect("/admin");
   if (user.role === "doctor") redirect("/doctor");
